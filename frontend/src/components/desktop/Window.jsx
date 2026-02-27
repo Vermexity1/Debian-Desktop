@@ -38,24 +38,15 @@ export default function Window({ window: win, children }) {
       e.stopPropagation();
       const startX = e.clientX;
       const startY = e.clientY;
-      const oX = win.x,
-        oY = win.y,
-        oW = win.width,
-        oH = win.height;
+      const oX = win.x, oY = win.y, oW = win.width, oH = win.height;
       const onMove = (ev) => {
         const dx = ev.clientX - startX;
         const dy = ev.clientY - startY;
         const u = {};
         if (dir.includes("e")) u.width = Math.max(300, oW + dx);
-        if (dir.includes("w")) {
-          u.width = Math.max(300, oW - dx);
-          u.x = oX + oW - u.width;
-        }
+        if (dir.includes("w")) { u.width = Math.max(300, oW - dx); u.x = oX + oW - u.width; }
         if (dir.includes("s")) u.height = Math.max(200, oH + dy);
-        if (dir.includes("n")) {
-          u.height = Math.max(200, oH - dy);
-          u.y = Math.max(32, oY + oH - u.height);
-        }
+        if (dir.includes("n")) { u.height = Math.max(200, oH - dy); u.y = Math.max(32, oY + oH - u.height); }
         updateWindow(win.id, u);
       };
       const onUp = () => {
@@ -69,8 +60,6 @@ export default function Window({ window: win, children }) {
     },
     [win.id, win.x, win.y, win.width, win.height, updateWindow]
   );
-
-  if (win.minimized) return null;
 
   const style = win.maximized
     ? {
@@ -91,12 +80,21 @@ export default function Window({ window: win, children }) {
         zIndex: win.zIndex,
       };
 
+  if (win.minimized) {
+    style.position = "fixed";
+    style.left = "-9999px";
+    style.top = "-9999px";
+    style.visibility = "hidden";
+    style.pointerEvents = "none";
+  }
+
   return (
     <div
-      className={`window ${isActive ? "window-active" : ""} ${win.isClosing ? "window-closing" : ""}`}
+      className={`window ${isActive && !win.minimized ? "window-active" : ""} ${win.isClosing ? "window-closing" : ""}`}
       style={style}
-      onMouseDown={() => focusWindow(win.id)}
+      onMouseDown={() => !win.minimized && focusWindow(win.id)}
       data-testid={`window-${win.appId}`}
+      aria-hidden={win.minimized}
     >
       <div
         className="window-titlebar"
@@ -129,7 +127,7 @@ export default function Window({ window: win, children }) {
         </div>
       </div>
       <div className="window-content">{children}</div>
-      {!win.maximized && (
+      {!win.maximized && !win.minimized && (
         <>
           <div className="resize-handle resize-n" onMouseDown={(e) => handleResize(e, "n")} />
           <div className="resize-handle resize-s" onMouseDown={(e) => handleResize(e, "s")} />
