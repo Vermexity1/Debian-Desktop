@@ -33,6 +33,7 @@ const SECTIONS = [
 export default function SettingsApp() {
   const [section, setSection] = useState("appearance");
   const { wallpaper, setWallpaper, user } = useDesktopStore();
+  const { volume, brightness, setVolume, setBrightness } = useSystemStore();
 
   return (
     <div className="settings-app" data-testid="settings-app">
