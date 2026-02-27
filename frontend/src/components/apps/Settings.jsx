@@ -24,6 +24,7 @@ const WALLPAPERS = [
 const SECTIONS = [
   { id: "appearance", icon: Palette, label: "Appearance" },
   { id: "display", icon: Monitor, label: "Display" },
+  { id: "sound", icon: Volume2, label: "Sound" },
   { id: "network", icon: Wifi, label: "Network" },
   { id: "users", icon: User, label: "Users" },
   { id: "about", icon: Info, label: "About" },
