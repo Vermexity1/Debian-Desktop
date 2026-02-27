@@ -4,7 +4,7 @@ from datetime import datetime
 import json
 
 class DebianDesktopAPITester:
-    def __init__(self, base_url="https://debian-desktop.preview.emergentagent.com"):
+    def __init__(self, base_url="https://debian-desktop-1.preview.emergentagent.com"):
         self.base_url = base_url
         self.token = None
         self.tests_run = 0
@@ -134,7 +134,7 @@ def main():
     print("="*50)
     
     # Setup
-    tester = DebianDesktopAPITester("https://debian-desktop.preview.emergentagent.com")
+    tester = DebianDesktopAPITester("https://debian-desktop-1.preview.emergentagent.com")
     test_timestamp = datetime.now().strftime('%H%M%S')
     test_username = f"testuser{test_timestamp}"
     test_password = "testpass123"
