@@ -15,7 +15,23 @@ import SoftwareCenter from "@/components/apps/SoftwareCenter";
 import ImageViewer from "@/components/apps/ImageViewer";
 import SystemMonitor from "@/components/apps/SystemMonitor";
 import ClockApp from "@/components/apps/ClockApp";
+import FirefoxApp from "@/components/apps/installed/FirefoxApp";
+import LibreOfficeApp from "@/components/apps/installed/LibreOfficeApp";
+import GIMPApp from "@/components/apps/installed/GIMPApp";
+import VLCApp from "@/components/apps/installed/VLCApp";
+import BlenderApp from "@/components/apps/installed/BlenderApp";
+import InkscapeApp from "@/components/apps/installed/InkscapeApp";
+import AudacityApp from "@/components/apps/installed/AudacityApp";
+import VSCodeApp from "@/components/apps/installed/VSCodeApp";
+import ThunderbirdApp from "@/components/apps/installed/ThunderbirdApp";
+import TransmissionApp from "@/components/apps/installed/TransmissionApp";
+import { INSTALLABLE_APPS } from "@/store/desktopStore";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -23,6 +39,9 @@ import {
   ContextMenuSeparator,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
+import {
+  Globe, FileText, Image, Play, Box, Pen, Music, Code, Mail, Download,
+} from "lucide-react";
 
 const APP_COMPONENTS = {
   terminal: Terminal,
@@ -36,10 +55,22 @@ const APP_COMPONENTS = {
   imageviewer: ImageViewer,
   monitor: SystemMonitor,
   clock: ClockApp,
+  firefox: FirefoxApp,
+  libreoffice: LibreOfficeApp,
+  gimp: GIMPApp,
+  vlc: VLCApp,
+  blender: BlenderApp,
+  inkscape: InkscapeApp,
+  audacity: AudacityApp,
+  vscode: VSCodeApp,
+  thunderbird: ThunderbirdApp,
+  transmission: TransmissionApp,
 };
 
+const ICON_MAP = { Globe, FileText, Image, Play, Box, Pen, Music, Code, Mail, Download };
+
 export default function Desktop() {
-  const { windows, currentWorkspace, wallpaper, notifications, openWindow, addNotification } =
+  const { windows, currentWorkspace, wallpaper, notifications, openWindow, addNotification, installedApps } =
     useDesktopStore();
   const [fsReady, setFsReady] = useState(false);
 
@@ -116,6 +147,33 @@ export default function Desktop() {
         </ContextMenu>
 
         <TopPanel />
+
+        {installedApps.length > 0 && (
+          <div className="desktop-icons" data-testid="desktop-icons">
+            {installedApps.map((appId) => {
+              const meta = INSTALLABLE_APPS[appId];
+              if (!meta) return null;
+              const IconComp = ICON_MAP[meta.iconName] || Globe;
+              return (
+                <Tooltip key={appId}>
+                  <TooltipTrigger asChild>
+                    <button
+                      className="desktop-icon-item"
+                      onDoubleClick={() => openWindow(appId)}
+                      data-testid={`desktop-icon-${appId}`}
+                    >
+                      <div className="desktop-icon-img">
+                        <IconComp size={32} />
+                      </div>
+                      <span className="desktop-icon-label">{meta.name}</span>
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="right" className="text-xs">{meta.name}</TooltipContent>
+                </Tooltip>
+              );
+            })}
+          </div>
+        )}
 
         {wsWindows.map((win) => {
           const AppComponent = APP_COMPONENTS[win.appId];

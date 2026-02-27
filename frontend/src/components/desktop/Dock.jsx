@@ -10,15 +10,16 @@ import {
   Image,
   Activity,
   Clock,
+  Play, Box, Pen, Music, Code, Mail, Download,
 } from "lucide-react";
-import useDesktopStore from "@/store/desktopStore";
+import useDesktopStore, { INSTALLABLE_APPS } from "@/store/desktopStore";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
-const APPS = [
+const DEFAULT_APPS = [
   { id: "files", icon: Folder, name: "Files" },
   { id: "browser", icon: Globe, name: "Web Browser" },
   { id: "terminal", icon: SquareTerminal, name: "Terminal" },
@@ -32,8 +33,10 @@ const APPS = [
   { id: "clock", icon: Clock, name: "Clock" },
 ];
 
+const ICON_MAP = { Globe, FileText, Image, Play, Box, Pen, Music, Code, Mail, Download };
+
 export default function Dock() {
-  const { openWindow, focusWindow, windows } = useDesktopStore();
+  const { openWindow, focusWindow, windows, installedApps } = useDesktopStore();
   const runningApps = new Set(Object.values(windows).map((w) => w.appId));
 
   const handleClick = (appId) => {
@@ -47,13 +50,42 @@ export default function Dock() {
     }
   };
 
+  const installedDockApps = installedApps
+    .map((appId) => {
+      const meta = INSTALLABLE_APPS[appId];
+      if (!meta) return null;
+      const IconComp = ICON_MAP[meta.iconName] || Globe;
+      return { id: appId, icon: IconComp, name: meta.name };
+    })
+    .filter(Boolean);
+
   return (
     <div className="dock" data-testid="dock">
-      {APPS.map((app) => (
+      {DEFAULT_APPS.map((app) => (
         <Tooltip key={app.id}>
           <TooltipTrigger asChild>
             <button
               className="dock-item"
+              onClick={() => handleClick(app.id)}
+              data-testid={`dock-${app.id}`}
+            >
+              <app.icon size={26} />
+              {runningApps.has(app.id) && <div className="dock-indicator" />}
+            </button>
+          </TooltipTrigger>
+          <TooltipContent side="top" className="text-xs">
+            {app.name}
+          </TooltipContent>
+        </Tooltip>
+      ))}
+      {installedDockApps.length > 0 && (
+        <div className="dock-separator" />
+      )}
+      {installedDockApps.map((app) => (
+        <Tooltip key={app.id}>
+          <TooltipTrigger asChild>
+            <button
+              className="dock-item dock-item-installed"
               onClick={() => handleClick(app.id)}
               data-testid={`dock-${app.id}`}
             >
