@@ -80,12 +80,47 @@ export default function SettingsApp() {
             <div className="settings-row">
               <span className="settings-row-label">Brightness</span>
               <div style={{ width: 200 }}>
-                <Slider defaultValue={[80]} max={100} step={1} data-testid="brightness-slider" />
+                <Slider
+                  value={[brightness]}
+                  min={20}
+                  max={100}
+                  step={1}
+                  onValueChange={(v) => setBrightness(v[0])}
+                  data-testid="brightness-slider"
+                />
               </div>
+              <span className="settings-row-value" style={{ marginLeft: 12 }}>{brightness}%</span>
             </div>
             <div className="settings-row">
               <span className="settings-row-label">Night Light</span>
               <Switch data-testid="night-light-switch" />
+            </div>
+          </div>
+        )}
+        {section === "sound" && (
+          <div className="settings-section">
+            <h2>Sound</h2>
+            <div className="settings-row">
+              <span className="settings-row-label">Output Volume</span>
+              <div style={{ width: 200 }}>
+                <Slider
+                  value={[volume]}
+                  min={0}
+                  max={100}
+                  step={1}
+                  onValueChange={(v) => setVolume(v[0])}
+                  data-testid="volume-slider"
+                />
+              </div>
+              <span className="settings-row-value" style={{ marginLeft: 12 }}>{volume}%</span>
+            </div>
+            <div className="settings-row">
+              <span className="settings-row-label">Input (Microphone)</span>
+              <span className="settings-row-value">Built-in Audio</span>
+            </div>
+            <div className="settings-row">
+              <span className="settings-row-label">Alert Sound</span>
+              <span className="settings-row-value">Default</span>
             </div>
           </div>
         )}
