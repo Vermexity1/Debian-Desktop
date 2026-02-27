@@ -5,8 +5,10 @@ import {
   Info,
   Wifi,
   User,
+  Volume2,
 } from "lucide-react";
 import useDesktopStore from "@/store/desktopStore";
+import useSystemStore from "@/engines/systemStore";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 
