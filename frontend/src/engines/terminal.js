@@ -196,6 +196,165 @@ function cmdChmod(args) {
   return "";
 }
 
+function cmdPs(args) {
+  const processes = [
+    { pid: 1, user: "root", cpu: 0.0, mem: 0.1, cmd: "init" },
+    { pid: 42, user: "root", cpu: 0.0, mem: 0.3, cmd: "[kthreadd]" },
+    { pid: 156, user: "root", cpu: 0.1, mem: 0.5, cmd: "NetworkManager" },
+    { pid: 203, user: "user", cpu: 2.1, mem: 3.2, cmd: "gnome-shell" },
+    { pid: 301, user: "user", cpu: 0.5, mem: 1.4, cmd: "gnome-terminal-server" },
+    { pid: 412, user: "user", cpu: 0.0, mem: 0.8, cmd: "dbus-daemon" },
+    { pid: 521, user: "user", cpu: 1.2, mem: 2.1, cmd: "nautilus" },
+    { pid: 634, user: "user", cpu: 0.3, mem: 1.8, cmd: "node [browser-vm]" },
+  ];
+  const long = args.some((a) => a === "aux" || a === "-ef" || a === "-e" || a === "-A");
+  if (long) {
+    const header = "USER         PID  %CPU  %MEM COMMAND";
+    const rows = processes.map((p) =>
+      `${p.user.padEnd(12)} ${String(p.pid).padEnd(5)} ${String(p.cpu.toFixed(1)).padEnd(5)} ${String(p.mem.toFixed(1)).padEnd(4)} ${p.cmd}`
+    );
+    return [header, ...rows].join("\n");
+  }
+  const header = "  PID TTY          TIME CMD";
+  const rows = processes
+    .filter((p) => p.user === "user")
+    .map((p) => `${String(p.pid).padStart(5)} pts/0    00:00:0${Math.floor(p.cpu)} ${p.cmd}`);
+  return [header, ...rows].join("\n");
+}
+
+function cmdDf(args) {
+  const human = args.includes("-h") || args.includes("-H");
+  if (human) {
+    return `Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda1        63G  8.2G   52G  14% /
+tmpfs           2.0G  1.2M  2.0G   1% /tmp
+/dev/sda2       512M   55M  458M  11% /boot
+tmpfs           2.0G   16M  2.0G   1% /run`;
+  }
+  return `Filesystem      1K-blocks     Used Available Use% Mounted on
+/dev/sda1        65536000  8601600  53411840  14% /
+tmpfs             2048000     1200   2046800   1% /tmp
+/dev/sda2          524288    56320    467968  11% /boot`;
+}
+
+function cmdFree(args) {
+  const human = args.includes("-h") || args.includes("-H");
+  if (human) {
+    return `              total        used        free      shared  buff/cache   available
+Mem:            3.8G        1.2G        1.8G         64M        800M        2.3G
+Swap:           2.0G           0        2.0G`;
+  }
+  return `              total        used        free      shared  buff/cache   available
+Mem:        3932160     1258496     1884160       65536      789504     2408448
+Swap:       2097152           0     2097152`;
+}
+
+function cmdIfconfig() {
+  return `eth0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
+        inet 192.168.1.100  netmask 255.255.255.0  broadcast 192.168.1.255
+        inet6 fe80::a00:27ff:fe8d:c04d  prefixlen 64  scopeid 0x20<link>
+        ether 08:00:27:8d:c0:4d  txqueuelen 1000  (Ethernet)
+        RX packets 12543  bytes 9823456 (9.4 MiB)
+        TX packets 8921  bytes 1234567 (1.1 MiB)
+
+lo: flags=73<UP,LOOPBACK,RUNNING>  mtu 65536
+        inet 127.0.0.1  netmask 255.0.0.0
+        inet6 ::1  prefixlen 128  scopeid 0x10<host>
+        loop  txqueuelen 1000  (Local Loopback)`;
+}
+
+function cmdPing(args) {
+  const host = args.find((a) => !a.startsWith("-")) || "localhost";
+  const countIdx = args.indexOf("-c");
+  const count = countIdx >= 0 && args[countIdx + 1] ? parseInt(args[countIdx + 1], 10) : 4;
+  const n = Math.min(count, 6);
+  const lines = [`PING ${host} (192.168.1.1) 56(84) bytes of data.`];
+  for (let i = 0; i < n; i++) {
+    const ms = (8 + Math.random() * 35).toFixed(3);
+    lines.push(`64 bytes from ${host} (192.168.1.1): icmp_seq=${i + 1} ttl=64 time=${ms} ms`);
+  }
+  lines.push(`\n--- ${host} ping statistics ---`);
+  lines.push(`${n} packets transmitted, ${n} received, 0% packet loss, time ${n * 1000}ms`);
+  return lines.join("\n");
+}
+
+function cmdTop() {
+  const t = new Date().toLocaleTimeString();
+  return `top - ${t}  up 3:42,  1 user,  load average: 0.12, 0.08, 0.05
+Tasks:  87 total,   1 running,  86 sleeping,   0 stopped,   0 zombie
+%Cpu(s):  3.2 us,  1.1 sy,  0.0 ni, 95.4 id,  0.0 wa,  0.3 hi
+MiB Mem :   3840.0 total,   1840.0 free,   1220.0 used,    780.0 buff/cache
+MiB Swap:   2048.0 total,   2048.0 free,      0.0 used.   2360.0 avail Mem
+
+  PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+  203 user      20   0  612432  65792  42240 S   2.1   1.7   0:12.34 gnome-shell
+  521 user      20   0  456240  43200  28160 S   1.2   1.1   0:03.21 nautilus
+  301 user      20   0  256880  28480  18432 S   0.5   0.7   0:01.45 gnome-terminal
+  634 user      20   0  832640  87040  56320 S   0.3   2.2   0:05.67 node
+  412 user      20   0   98240   8192   6144 S   0.0   0.2   0:00.23 dbus-daemon`;
+}
+
+function cmdEnv() {
+  return `HOME=/home/user
+USER=user
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+LANG=en_US.UTF-8
+TERM=xterm-256color
+DISPLAY=:0
+DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
+XDG_RUNTIME_DIR=/run/user/1000
+XDG_SESSION_TYPE=x11
+DESKTOP_SESSION=gnome
+GNOME_DESKTOP_SESSION_ID=this-is-deprecated
+GTK_MODULES=gail:atk-bridge`;
+}
+
+function cmdCurl(args) {
+  const url = args.find((a) => !a.startsWith("-")) || "";
+  if (!url) return "curl: try 'curl --help' for more information";
+  return `  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100  1234    0  1234    0     0  12340      0 --:--:-- --:--:-- --:--:-- 12340
+{"status":"ok","url":"${url}","message":"Simulated response"}`;
+}
+
+function cmdPython(args) {
+  if (args.length === 0) {
+    return `Python 3.11.2 (main, Mar 13 2023, 12:18:29) [GCC 12.2.0]
+Type "help", "copyright", "credits" or "license" for more information.
+>>> (interactive Python REPL not available — use a .py file)`;
+  }
+  return `python3: can't open file '${args[0]}': [Errno 2] No such file or directory`;
+}
+
+function cmdNode(args) {
+  if (args.length === 0) {
+    return `Welcome to Node.js v18.19.0.
+Type ".help" for more information.
+> (interactive REPL not available — run a .js file instead)`;
+  }
+  return `node: ${args[0]}: No such file or directory`;
+}
+
+function cmdKill(args) {
+  const pid = args.find((a) => !a.startsWith("-"));
+  if (!pid) return "kill: usage: kill [-s sigspec] pid | jobspec";
+  return "";
+}
+
+function cmdSsh(args) {
+  const host = args.find((a) => !a.startsWith("-")) || "remote";
+  return `ssh: connect to host ${host} port 22: Connection refused`;
+}
+
+function cmdAlias() {
+  return `alias grep='grep --color=auto'
+alias l='ls -CF'
+alias la='ls -A'
+alias ll='ls -alF'`;
+}
+
 function cmdHelp() {
   return `Available commands:
   ls [-l] [-a] [path]       List directory contents
