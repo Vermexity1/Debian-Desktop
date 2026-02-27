@@ -198,26 +198,41 @@ function cmdChmod(args) {
 
 function cmdHelp() {
   return `Available commands:
-  ls [-l] [-a] [path]    List directory contents
-  cd [path]              Change directory
-  pwd                    Print working directory
-  cat [file]             Display file contents
-  echo [text]            Display text
-  mkdir [dir]            Create directory
-  touch [file]           Create empty file
-  rm [-r] [path]         Remove file or directory
-  cp [src] [dst]         Copy file or directory
-  mv [src] [dst]         Move/rename
-  grep [pattern]         Search text (supports pipes)
-  find [path] -name [p]  Find files
-  chmod [mode] [file]    Change permissions
-  apt-get [cmd] [pkg]    Package management
-  uname [-a]             System information
-  whoami                 Current user
-  hostname               System hostname
-  date                   Current date/time
-  clear                  Clear terminal
-  help                   Show this help`;
+  ls [-l] [-a] [path]       List directory contents
+  cd [path]                 Change directory
+  pwd                       Print working directory
+  cat [file]                Display file contents
+  echo [text]               Display text
+  mkdir [dir]               Create directory
+  touch [file]              Create empty file
+  rm [-r] [path]            Remove file or directory
+  cp [src] [dst]            Copy file
+  mv [src] [dst]            Move/rename
+  grep [pattern]            Search text (supports pipes)
+  find [path] -name [p]     Find files
+  chmod [mode] [file]       Change permissions
+  apt-get [cmd] [pkg]       Package management
+  uname [-a]                System information
+  whoami                    Current user
+  hostname                  System hostname
+  date                      Current date/time
+  ps [aux]                  Process status
+  df [-h]                   Disk usage
+  free [-h]                 Memory usage
+  top                       Running processes snapshot
+  ifconfig                  Network interfaces
+  ip addr                   IP address info
+  ping [-c N] [host]        Ping a host
+  env                       Environment variables
+  kill [pid]                Kill a process
+  curl [url]                HTTP request (simulated)
+  python3 / python          Python (simulated)
+  node                      Node.js (simulated)
+  ssh [host]                SSH (simulated)
+  alias                     Show aliases
+  head / tail / wc          Text processing
+  clear                     Clear terminal
+  help                      Show this help`;
 }
 
 async function runSingle(cmd, args, fs, cwd, pipeInput, username) {
