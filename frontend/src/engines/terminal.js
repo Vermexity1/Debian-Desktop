@@ -442,6 +442,31 @@ async function runSingle(cmd, args, fs, cwd, pipeInput, username) {
       const words = text.split(/\s+/).filter(Boolean).length;
       return { output: `${lines} ${words} ${text.length}` };
     }
+    case "ps": return { output: cmdPs(args) };
+    case "df": return { output: cmdDf(args) };
+    case "free": return { output: cmdFree(args) };
+    case "ifconfig": return { output: cmdIfconfig() };
+    case "ip": return { output: args[0] === "addr" || args[0] === "a" ? cmdIfconfig() : `ip: object "${args[0]}" is unknown, try "ip help".` };
+    case "ping": return { output: cmdPing(args) };
+    case "top": return { output: cmdTop() };
+    case "env": return { output: cmdEnv() };
+    case "curl": return { output: cmdCurl(args) };
+    case "python3":
+    case "python": return { output: cmdPython(args) };
+    case "node": return { output: cmdNode(args) };
+    case "kill": return { output: cmdKill(args) };
+    case "ssh": return { output: cmdSsh(args) };
+    case "alias": return { output: cmdAlias() };
+    case "export":
+    case "source":
+    case ".":
+    case "sleep":
+    case "true": return { output: "" };
+    case "false": return { output: "", exitCode: 1 };
+    case "lsb_release": return { output: args.includes("-a") ? "Distributor ID: Debian\nDescription: Debian GNU/Linux 12 (bookworm)\nRelease: 12\nCodename: bookworm" : "Debian" };
+    case "dpkg": return { output: args.includes("--version") ? "Debian dpkg version 1.21.22" : `dpkg: ${args.join(" ")}: operation not implemented in this VM` };
+    case "systemctl": return { output: `● ${args[1] || "service"}: loaded and active` };
+    case "journalctl": return { output: "-- Journal begins at Mon 2026-01-01 00:00:00 UTC --\nNo entries in journal matching filter." };
     default:
       return { output: `bash: ${cmd}: command not found` };
   }
