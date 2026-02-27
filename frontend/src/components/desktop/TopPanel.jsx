@@ -36,7 +36,11 @@ export default function TopPanel() {
   return (
     <div className="top-panel" data-testid="top-panel">
       <div className="top-panel-left">
-        <button className="activities-btn" data-testid="activities-btn">
+        <button
+          className="activities-btn"
+          data-testid="activities-btn"
+          onClick={() => window.dispatchEvent(new CustomEvent("activities-toggle"))}
+        >
           Activities
         </button>
         <div className="workspace-dots">
