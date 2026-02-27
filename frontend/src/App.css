@@ -265,6 +265,65 @@
   border-radius: 50%;
   background: var(--gnome-primary);
 }
+.dock-separator {
+  width: 1px;
+  height: 28px;
+  background: rgba(255, 255, 255, 0.12);
+  margin: 0 2px;
+  flex-shrink: 0;
+}
+.dock-item-installed {
+  opacity: 0.95;
+}
+
+/* ====== DESKTOP ICONS ====== */
+.desktop-icons {
+  position: absolute;
+  top: 44px;
+  left: 16px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: calc(100vh - 120px);
+  flex-wrap: wrap;
+}
+.desktop-icon-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 80px;
+  padding: 8px 4px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.12s;
+}
+.desktop-icon-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.desktop-icon-img {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: rgba(30, 30, 30, 0.6);
+  backdrop-filter: blur(8px);
+}
+.desktop-icon-label {
+  font-size: 0.6875rem;
+  text-align: center;
+  line-height: 1.2;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.7);
+  word-break: break-word;
+  max-width: 76px;
+}
 
 /* ====== WINDOW ====== */
 .window {
@@ -947,6 +1006,16 @@
   gap: 12px;
   border: 1px solid rgba(255,255,255,0.04);
   transition: border-color 0.15s;
+}
+.sc-card.flex-col {
+  flex-direction: column;
+  align-items: stretch;
+}
+.sc-card.\!items-start {
+  align-items: flex-start;
+}
+.sc-card.\!gap-3 {
+  gap: 12px;
 }
 .sc-card:hover {
   border-color: rgba(255,255,255,0.1);
